@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import FeaturedCard from './FeaturedCard'
-import ProjectCard from './ProjectCard'
 import Reveal from '../../animations/Reveal'
 import Section from '../Section'
 
@@ -13,21 +12,13 @@ const TABS: { id: 'personal' | 'freelance'; label: string }[] = [
 	{ id: 'freelance', label: 'Freelance' },
 ]
 
-// Chunk array into pages of size `pageSize`
-function chunkIntoPages<T>(arr: T[], pageSize: number): T[][] {
-	const pages: T[][] = []
-	for (let i = 0; i < arr.length; i += pageSize) {
-		pages.push(arr.slice(i, i + pageSize))
-	}
-	return pages
-}
-
 export default function Projects() {
 	const [activeTab, setActiveTab] = useState<'personal' | 'freelance'>('personal')
 	const [carouselPage, setCarouselPage] = useState(0)
 
 	const filtered = PROJECTS.filter((p) => p.category === activeTab)
-	const pageCount = Math.ceil(filtered.length / 2)
+	// Carousel appears with 2+ projects, one project per slide
+	const pageCount = filtered.length
 
 	// Reset carousel page when tab changes
 	const handleTabChange = (id: 'personal' | 'freelance') => {
@@ -98,54 +89,19 @@ export default function Projects() {
 							</motion.div>
 						)}
 
-						{filtered.length === 2 && (
-							<motion.div
-								key='pair'
-								initial={{ opacity: 0, y: 10 }}
-								animate={{ opacity: 1, y: 0 }}
-								exit={{ opacity: 0, y: -10 }}
-								transition={{ duration: 0.3 }}
-								className='grid grid-cols-1 md:grid-cols-2 gap-6'
-							>
-								{filtered.map((project) => (
-									<Reveal key={project.id} direction='up'>
-										<ProjectCard project={project} />
-									</Reveal>
-								))}
-							</motion.div>
-						)}
-
-						{filtered.length > 2 && (
+						{filtered.length > 1 && (
 							<>
 								{/* Carousel pages */}
 								<AnimatePresence mode='wait'>
-									{(() => {
-										const pages = chunkIntoPages(filtered, 2)
-										const currentPage = pages[carouselPage]
-										return (
-											<motion.div
-												key={`carousel-${carouselPage}`}
-												initial={{ opacity: 0, x: 20 }}
-												animate={{ opacity: 1, x: 0 }}
-												exit={{ opacity: 0, x: -20 }}
-												transition={{ duration: 0.3 }}
-											>
-												{currentPage.length === 2 ? (
-													<div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-														{currentPage.map((project) => (
-															<Reveal key={project.id} direction='up'>
-																<ProjectCard project={project} />
-															</Reveal>
-														))}
-													</div>
-												) : (
-													<Reveal direction='up'>
-														<FeaturedCard project={currentPage[0]} />
-													</Reveal>
-												)}
-											</motion.div>
-										)
-									})()}
+									<motion.div
+										key={`carousel-${filtered[carouselPage].id}`}
+										initial={{ opacity: 0, x: 20 }}
+										animate={{ opacity: 1, x: 0 }}
+										exit={{ opacity: 0, x: -20 }}
+										transition={{ duration: 0.3 }}
+									>
+										<FeaturedCard project={filtered[carouselPage]} />
+									</motion.div>
 								</AnimatePresence>
 
 								{/* Carousel navigation */}

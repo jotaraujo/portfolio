@@ -6,7 +6,11 @@ export default function FeaturedCard({ project }: { project: Project }) {
 	return (
 		<div className='bg-surface border border-outline rounded-lg overflow-hidden'>
 			<div className='h-0.5 bg-primary' />
-			<div className='grid grid-cols-1 md:grid-cols-2'>
+			<div
+				className={
+					project.img ? 'grid grid-cols-1 md:grid-cols-2' : 'grid grid-cols-1'
+				}
+			>
 				<div className='p-6 sm:p-8'>
 					<div className='flex flex-col gap-4'>
 						<div>
